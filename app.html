@@ -1,60 +1,68 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubmitClean — 과제 파일 정리 도구</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubmitClean — Bulk Assignment Renamer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    :root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#64748b;--primary:#315efb;--line:#dfe6ef}
-    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-    nav{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0}
-    .brand{font-weight:800;font-size:20px}.pill{font-size:12px;color:#315efb;background:#edf2ff;border:1px solid #ccd8ff;padding:5px 10px;border-radius:999px}
-    main{max-width:1100px;margin:28px auto;padding:0 18px 48px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px rgba(34,48,74,.04)}
-    h1{margin:0 0 6px;font-size:24px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:13px;font-weight:700}
-    input,select,button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;background:#fff;color:var(--text)}
-    button{cursor:pointer;font-weight:700}button.primary{background:var(--primary);border-color:var(--primary);color:#fff}button:disabled{opacity:.45}
-    .drop{margin-top:14px;border:2px dashed #aebbd0;border-radius:14px;padding:34px 16px;text-align:center;background:#fafcff;cursor:pointer}.drop.drag{background:#edf3ff;border-color:var(--primary)}
-    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f8fafc}
-    .nameInput{width:100%;min-width:220px}.empty{text-align:center;color:var(--muted);padding:24px}@media(max-width:700px){.grid{grid-template-columns:1fr}nav{padding:0 14px}.actions{flex-wrap:wrap}}
+    :root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#64748b;--primary:#315efb;--line:#dfe6ef;--danger:#dc2626;--success:#15803d}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}header{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}.brand{font-weight:800;font-size:20px}.privacy{font-size:12px;color:#315efb;background:#edf2ff;border:1px solid #ccd8ff;padding:5px 10px;border-radius:999px}main{max-width:1180px;margin:24px auto;padding:0 18px 50px;display:grid;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(34,48,74,.04)}h1{font-size:24px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.field{display:grid;gap:6px}.field label{font-size:13px;font-weight:700}input,select,textarea,button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;background:#fff;color:var(--text)}textarea{min-height:92px}button{cursor:pointer;font-weight:700}button.primary{background:var(--primary);border-color:var(--primary);color:#fff}button.success{background:var(--success);border-color:var(--success);color:#fff}button.danger{color:var(--danger);border-color:#fca5a5}button:disabled{opacity:.45}.drop{margin-top:14px;border:2px dashed #aebbd0;border-radius:14px;padding:34px 16px;text-align:center;background:#fafcff;cursor:pointer}.drop.drag{background:#edf3ff;border-color:var(--primary)}.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}.actions-group{display:flex;gap:8px;flex-wrap:wrap}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f8fafc;white-space:nowrap}.nameInput{width:100%;min-width:220px}.pill{display:inline-block;padding:3px 8px;border-radius:7px;background:#edf2ff;color:#315efb;font-size:12px;font-weight:700}.warn{background:#fff7ed;color:#c2410c}.ok{background:#ecfdf5;color:#15803d}.rosterBox{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:13px}.missing{display:inline-block;margin:2px;padding:3px 8px;border:1px solid #fca5a5;border-radius:6px;color:#b91c1c;background:#fff}.modalBackdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modalBackdrop.open{display:flex}.modal{max-width:520px;width:100%;background:#fff;border-radius:14px;padding:18px}.modalHead{display:flex;justify-content:space-between;align-items:center}@media(max-width:700px){header{padding:0 14px}.privacy{display:none}.actions{align-items:stretch}.actions-group{width:100%}button{padding:8px 10px}}
   </style>
 </head>
 <body>
-<nav><div class="brand">📂 SubmitClean</div><span class="pill">Browser-only · 개인정보 보호</span></nav>
+<header><div class="brand">📂 SubmitClean</div><span class="privacy">100% Browser-Side · Privacy-first</span></header>
 <main>
-  <section class="card">
-    <h1>과제 파일 일괄 정리</h1>
-    <p class="muted">업로드한 파일은 브라우저에서만 처리되며 서버로 전송되지 않습니다.</p>
-  </section>
-  <section class="card">
-    <h2>1. 파일명 형식</h2>
-    <div class="grid">
-      <div class="field"><label for="prefix">앞 구분자</label><select id="prefix"><option value="">없음</option><option value="과제">과제</option><option value="제출">제출</option><option value="Assignment">Assignment</option></select></div>
-      <div class="field"><label for="dateMode">날짜 형식</label><select id="dateMode"><option value="YYMMDD">YYMMDD</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="none">없음</option></select></div>
-      <div class="field"><label for="separator">구분자</label><select id="separator"><option value="_">_</option><option value="-">-</option><option value=" ">공백</option></select></div>
+  <section class="card"><h1>Bulk Assignment Renamer</h1><div class="muted">Rename submissions, match a roster, and export a ZIP or CSV — files stay in your browser.</div></section>
+
+  <details class="card" open><summary><strong>📋 Roster Setup</strong></summary>
+    <div style="margin-top:12px">
+      <textarea id="roster" placeholder="Paste roster: S2026015 Alex Kim, or one student per line"></textarea>
+      <div class="actions"><label style="font-size:13px"><input id="autoFill" type="checkbox" checked> Auto-fill missing ID or name</label><div class="actions-group"><button id="copyMissing">Copy Missing</button><button id="clearRoster" class="danger">Clear</button></div></div>
+      <div id="rosterSummary" class="rosterBox">Paste a roster to track submitted and missing students.</div>
     </div>
-  </section>
+  </details>
+
   <section class="card">
-    <h2>2. 파일 선택</h2>
-    <div id="drop" class="drop"><strong>여기에 파일을 놓거나 클릭하세요</strong><br><span class="muted">PDF, 이미지, DOCX, PPTX, TXT 등</span></div>
-    <input id="fileInput" type="file" multiple style="display:none" />
+    <h2>1. Naming Rule</h2>
+    <div class="grid">
+      <div class="field"><label>Prefix</label><select id="prefix"><option value="">None</option><option>[Assignment]</option><option>[Project]</option><option>[Lab]</option></select></div>
+      <div class="field"><label>Date</label><select id="dateMode"><option value="YYMMDD">YYMMDD</option><option value="YYYYMMDD">YYYYMMDD</option><option value="none">None</option></select></div>
+      <div class="field"><label>Separator</label><select id="separator"><option value="_">Underscore</option><option value="-">Hyphen</option><option value=" ">Space</option></select></div>
+      <div class="field"><label>Sequence</label><select id="sequence"><option value="none">None</option><option value="prefix">Prefix</option><option value="suffix">Suffix</option></select></div>
+    </div>
+    <div style="margin-top:12px" class="pill" id="preview">Preview</div>
   </section>
-  <section class="card" id="resultCard" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>3. 결과 확인</h2><span id="count" class="muted"></span></div>
-    <div class="tableWrap"><table><thead><tr><th>#</th><th>원본 파일</th><th>변경할 이름</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <div class="actions"><button id="clearBtn">목록 지우기</button><button id="downloadBtn" class="primary">모두 다운로드</button></div>
+
+  <section class="card">
+    <h2>2. Upload Files</h2>
+    <div id="drop" class="drop"><strong>Drag & drop files here, or click to select</strong><br><span class="muted">PDF, DOCX, PPTX, TXT, CSV, MD, PNG, JPG, JPEG, WEBP</span></div>
+    <input id="fileInput" type="file" multiple accept=".pdf,.docx,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp" style="display:none">
+  </section>
+
+  <section id="resultCard" class="card" style="display:none">
+    <div class="actions"><h2 style="margin:0">3. Review & Export</h2><span id="count" class="muted"></span></div>
+    <div class="actions"><div class="actions-group"><button id="clearFiles" class="danger">Clear List</button><button id="copyLog">Export CSV</button></div><button id="downloadZip" class="success">Download ZIP</button></div>
+    <div class="tableWrap"><table><thead><tr><th>#</th><th>Original File</th><th>Detected Info</th><th>Renamed Output</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 </main>
+
 <script>
-const drop=document.getElementById('drop'),input=document.getElementById('fileInput'),rows=document.getElementById('rows'),card=document.getElementById('resultCard');let files=[];
-function pad(n){return String(n).padStart(2,'0')}function dateStr(){const d=new Date(),y=d.getFullYear(),m=pad(d.getMonth()+1),day=pad(d.getDate());return document.getElementById('dateMode').value==='YYYY-MM-DD'?`${y}-${m}-${day}`:(document.getElementById('dateMode').value==='YYMMDD'?`${String(y).slice(-2)}${m}${day}`:'')}
-function ext(name){const i=name.lastIndexOf('.');return i>=0?name.slice(i):''}function stem(name){const i=name.lastIndexOf('.');return i>=0?name.slice(0,i):name}
-function clean(s){return s.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()}function rebuild(){const sep=document.getElementById('separator').value,prefix=document.getElementById('prefix').value,date=dateStr();rows.innerHTML='';files.forEach((f,i)=>{const oldName=f.name,base=stem(oldName),parts=[];if(prefix)parts.push(prefix);if(date)parts.push(date);parts.push(base);f.newName=clean(parts.join(sep))+ext(oldName);const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${oldName}</td><td><input class="nameInput" value="${f.newName.replace(/"/g,'&quot;')}" data-i="${i}" /></td>`;rows.appendChild(tr)});document.querySelectorAll('.nameInput').forEach(el=>el.oninput=()=>files[Number(el.dataset.i)].newName=el.value)}
-function add(list){for(const f of list)files.push(f);card.style.display='block';document.getElementById('count').textContent=`${files.length}개 파일`;rebuild()}
-drop.onclick=()=>input.click();input.onchange=()=>add(input.files);['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.ondrop=e=>add(e.dataTransfer.files);
-document.querySelectorAll('select').forEach(el=>el.onchange=rebuild);
-document.getElementById('clearBtn').onclick=()=>{files=[];card.style.display='none';rows.innerHTML=''};
-document.getElementById('downloadBtn').onclick=async()=>{if(!files.length)return;for(let i=0;i<files.length;i++){const a=document.createElement('a');a.href=URL.createObjectURL(files[i]);a.download=clean(files[i].newName)||files[i].name;a.click();URL.revokeObjectURL(a.href);await new Promise(r=>setTimeout(r,150))}};
+let docs=[];const $=id=>document.getElementById(id);
+function pad(n){return String(n).padStart(2,'0')}function today(){const d=new Date(),y=d.getFullYear(),m=pad(d.getMonth()+1),day=pad(d.getDate()),mode=$('dateMode').value;return mode==='none'?'':(mode==='YYYYMMDD'?String(y)+m+day:String(y).slice(-2)+m+day)}
+function clean(s){return s.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()}function ext(name){const i=name.lastIndexOf('.');return i>=0?name.slice(i):''}function stem(name){const i=name.lastIndexOf('.');return i>=0?name.slice(0,i):name}
+function parseRoster(text){const out=[];for(const line of text.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){const id=(line.match(/\b[A-Za-z]{0,3}\d{4,10}\b/)||[])[0]||'';let rest=id?line.replace(id,' ').replace(/,/g,' ').replace(/\s+/g,' ').trim():line.replace(/,/g,' ').trim();if(id||rest)out.push({id,name:rest})}return out}
+function dateInfo(file){const m=file.name.match(/(20\d{2})(\d{2})(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return today()}
+function detect(file){const b=stem(file.name);const sid=(b.match(/\b[A-Za-z]{0,3}\d{4,10}\b/)||[])[0]||'';let name='';const roster=parseRoster($('roster').value);let found=roster.find(r=>r.id&&r.id===sid);if(found&&$('autoFill').checked)name=found.name;if(!name){const cleanName=b.replace(sid,'').replace(/[_-]+/g,' ').replace(/\b(assignment|report|lab|essay|submission)\b/gi,'').trim();name=cleanName||'Unknown'}if(!found&&name&&roster.length){found=roster.find(r=>r.name&&r.name.toLowerCase()===name.toLowerCase())}if(!sid&&found&&found.id)sid=found.id;return{sid,name,topic:'Submission',matched:!!found}}
+function buildName(doc,index){const sep=$('separator').value,prefix=$('prefix').value,date=today(),parts=[];if(prefix)parts.push(prefix);if(date)parts.push(date);if(doc.info.sid)parts.push(doc.info.sid);if(doc.info.name)parts.push(doc.info.name);if(!parts.length)parts.push(stem(doc.file.name));if(!parts.includes(doc.info.name)&&doc.info.name)parts.push(doc.info.name);if($('sequence').value!=='none'){const seq=String(index+1).padStart(2,'0');$('sequence').value==='prefix'?parts.unshift(seq):parts.push(seq)}return clean(parts.join(sep))+ext(doc.file.name)}
+function render(){docs.forEach((d,i)=>d.newName=buildName(d,i));$('resultCard').style.display=docs.length?'block':'none';$('count').textContent=docs.length+' file'+(docs.length===1?'':'s');$('rows').innerHTML=docs.map((d,i)=>`<tr><td>${i+1}</td><td><strong>${d.file.name}</strong></td><td><span class="pill ${d.info.matched?'ok':'warn'}">${d.info.matched?'Roster matched':'Needs review'}</span><br>${d.info.sid||'No ID'} · ${d.info.name||'No name'}</td><td><input class="nameInput" value="${d.newName.replace(/"/g,'&quot;')}" data-i="${i}"></td></tr>`).join('');document.querySelectorAll('.nameInput').forEach(el=>el.oninput=()=>docs[+el.dataset.i].newName=el.value);renderRoster();$('preview').textContent='Preview: '+buildName({file:{name:'Student_Submission.pdf'},info:{sid:'S2026015',name:'Alex Kim'}},0)}
+function renderRoster(){const roster=parseRoster($('roster').value),area=$('rosterSummary');if(!roster.length){area.innerHTML='Paste a roster to track submitted and missing students.';return}const submitted=new Set();docs.forEach(d=>{if(d.info.sid)submitted.add('id:'+d.info.sid.toLowerCase());if(d.info.name)submitted.add('name:'+d.info.name.toLowerCase())});const missing=roster.filter(r=>!(r.id&&submitted.has('id:'+r.id.toLowerCase())||(r.name&&submitted.has('name:'+r.name.toLowerCase()))));area.innerHTML=`Total <strong>${roster.length}</strong> · Submitted <strong>${roster.length-missing.length}</strong> · Missing <strong>${missing.length}</strong><br>${missing.length?missing.map(r=>`<span class="missing">${r.id} ${r.name}</span>`).join(''):'<span class="pill ok">All students submitted</span>'}`}
+async function handleFiles(list){for(const file of Array.from(list))docs.push({file,info:detect(file),newName:''});render()}
+const drop=$('drop'),input=$('fileInput');drop.onclick=()=>input.click();input.onchange=()=>handleFiles(input.files);['dragenter','dragover'].forEach(e=>drop.addEventListener(e,v=>{v.prevent.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,v=>{v.preventDefault();drop.classList.remove('drag')}));drop.ondrop=e=>handleFiles(e.dataTransfer.files);
+$('roster').oninput=()=>{localStorage.setItem('submitclean_roster',$('roster').value);docs.forEach(d=>d.info=detect(d.file));render()};$('clearRoster').onclick=()=>{$('roster').value='';$('roster').oninput()};$('copyMissing').onclick=()=>{const roster=parseRoster($('roster').value),missing=roster.filter(r=>!docs.some(d=>d.info.matched&&(r.id&&d.info.sid===r.id||r.name&&d.info.name===r.name)));const text=missing.map(r=>(`${r.id} ${r.name}`).trim()).join('\n')||'No missing students';navigator.clipboard.writeText(text).then(()=>alert('Copied missing roster'))};
+$('clearFiles').onclick=()=>{docs=[];render()};$('copyLog').onclick=()=>{const rows=[['#','Status','Student ID','Name','Original','New Name'],...docs.map((d,i)=>[i+1,d.info.matched?'OK':'Needs review',d.info.sid,d.info.name,d.file.name,d.newName])];const csv='\ufeff'+rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='SubmitClean_Log.csv';a.click();URL.revokeObjectURL(a.href)};
+$('downloadZip').onclick=async()=>{if(!docs.length)return alert('Upload files first');const zip=new JSZip();docs.forEach(d=>zip.file(d.newName,d.file));const blob=await zip.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SubmitClean_Renamed.zip';a.click();URL.revokeObjectURL(a.href)};
+document.querySelectorAll('select').forEach(el=>el.onchange=render);$('roster').value=localStorage.getItem('submitclean_roster')||'';render();
 </script>
 </body>
 </html>

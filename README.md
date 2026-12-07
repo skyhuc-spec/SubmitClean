@@ -1,6 +1,6 @@
 # SubmitClean
 
-Browser-based bulk assignment file renaming tool.
+Browser-based bulk assignment renaming and roster tracking tool.
 
-- Open `index.html` for the landing page
-- Open `app.html` for the file naming tool
+- `index.html` — landing page
+- `app.html` — renaming application
